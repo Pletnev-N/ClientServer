@@ -45,7 +45,7 @@ void Server::AcceptClient()
 
             if (!error)
             {
-                std::make_shared<ClientSession>(std::move(socket))->Start();
+                std::make_shared<ClientSession>(std::move(socket), storage)->Start();
             }
         });
 }

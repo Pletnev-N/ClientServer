@@ -5,8 +5,9 @@
 
 std::atomic<int> ClientSession::nextId = 0;
 
-ClientSession::ClientSession(boost::asio::ip::tcp::socket socket)
+ClientSession::ClientSession(boost::asio::ip::tcp::socket socket, Storage& storage)
     : socket(std::move(socket))
+    , storage(storage)
     , id(++nextId)
 {
     std::cout << "Client " << id << " connected." << std::endl;
@@ -30,6 +31,11 @@ void ClientSession::Read()
         {
             if (!error && length > 0)
             {
+                /*std::cout << "Received from client " 
+                    << id 
+                    << ": "
+                    << std::string(boost::asio::buffers_begin(buffer.data()), boost::asio::buffers_begin(buffer.data()) + length) 
+                    << std::endl;*/
                 std::istream stream(&buffer);
                 std::string line;
                 std::getline(stream, line);
@@ -57,36 +63,41 @@ void ClientSession::Write(const std::string& response)
         });
 }
 
-std::string ClientSession::HandleCommand(const std::string& cmd)
+std::string ClientSession::HandleCommand(std::string& cmd)
 {
-    return "client " + std::to_string(id) + " " + cmd + "\n";
+    //return "client " + std::to_string(id) + " " + cmd + "\n";
 
-    //if (cmd.rfind("get ", 0) == 0)
-    //{
-    //    std::string key = cmd.substr(4);
+    if (cmd.back() == '\r')
+    {
+        cmd.pop_back();
+    }
 
-    //    auto it = storage.find(key);
-    //    if (it == storage.end())
-    //        return "NOT_FOUND\n";
+    if (cmd.rfind("get ", 0) == 0)
+    {
+        std::string key = cmd.substr(4);
 
-    //    return "VALUE " + it->second + "\n";
-    //}
+        auto res = storage.Get(key);
+        if (res == "")
+            return "NOT_FOUND\n";
 
-    //if (cmd.rfind("set ", 0) == 0)
-    //{
-    //    std::string kv = cmd.substr(4);
-    //    auto pos = kv.find('=');
+        return "client " + std::to_string(id) + " get response: " + res + "\n";
+    }
 
-    //    if (pos == std::string::npos)
-    //        return "ERROR\n";
+    if (cmd.rfind("set ", 0) == 0)
+    {
+        std::string kv = cmd.substr(4);
+        auto pos = kv.find('=');
 
-    //    std::string key = kv.substr(0, pos);
-    //    std::string value = kv.substr(pos + 1);
+        if (pos == std::string::npos)
+            return "ERROR\n";
 
-    //    storage[key] = value;
+        std::string key = kv.substr(0, pos);
+        std::string value = kv.substr(pos + 1);
 
-    //    return "OK\n";
-    //}
+        storage.Set(key, value);
 
-    //return "UNKNOWN_COMMAND\n";
+        return "client " + std::to_string(id) + " set response: OK\n";
+    }
+
+    return "UNKNOWN_COMMAND\n";
 }

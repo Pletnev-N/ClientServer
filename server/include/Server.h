@@ -1,5 +1,7 @@
 #pragma once
 
+#include "Storage.h"
+
 #include <boost/asio.hpp>
 
 class Server
@@ -13,4 +15,5 @@ public:
 private:
     boost::asio::io_context ioContext;
     boost::asio::ip::tcp::acceptor acceptor;
+    Storage storage;
 };
