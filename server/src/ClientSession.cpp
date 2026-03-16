@@ -75,12 +75,11 @@ std::string ClientSession::HandleCommand(std::string& cmd)
     if (cmd.rfind("get ", 0) == 0)
     {
         std::string key = cmd.substr(4);
-
-        auto res = storage.Get(key);
-        if (res == "")
+        std::string val;
+        if (!storage.Get(key, val))
             return "NOT_FOUND\n";
 
-        return "client " + std::to_string(id) + " get response: " + res + "\n";
+        return "client " + std::to_string(id) + " get response: " + val + "\n";
     }
 
     if (cmd.rfind("set ", 0) == 0)

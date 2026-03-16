@@ -14,8 +14,9 @@ Server::Server(unsigned short port)
 }
 
 
-void Server::Init()
+bool Server::Init()
 {
+    return storage.Init("config.txt", 1);
 }
 
 void Server::Start()

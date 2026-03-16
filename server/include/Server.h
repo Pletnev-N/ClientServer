@@ -8,7 +8,7 @@ class Server
 {
 public:
     Server(unsigned short port);
-    void Init();
+    bool Init();
     void Start();
     void AcceptClient();
 
