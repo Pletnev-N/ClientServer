@@ -4,6 +4,7 @@
 #include <fstream>
 #include <string>
 #include <sstream>
+#include <mutex>
 
 Storage::Storage()
     : needSave(false)
@@ -16,7 +17,7 @@ bool Storage::Init(const std::string& file, int saveIntervalInSec)
 {
     filePath = file;
     saveInterval = saveIntervalInSec;
-    
+
     if (!ReadFile())
     {
         std::cerr << "ERROR: can't read storage file" << std::endl;

@@ -10,7 +10,7 @@ target_include_directories(server
     include
 )
 
-target_link_libraries(server PRIVATE 
-    Boost::headers 
+target_link_libraries(server PRIVATE
+    Boost::boost
     Threads::Threads
 )

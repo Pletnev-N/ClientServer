@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.10)
+cmake_minimum_required(VERSION 3.12)
 project(ClientServer)
 
 set(CMAKE_CXX_STANDARD 20)
@@ -13,12 +13,6 @@ if (WIN32)
         _WIN32_WINNT=0x0A00
     )
 endif()
-
-add_compile_definitions(
-    BOOST_ASIO_STANDALONE
-    BOOST_ASIO_HAS_STD_THREAD
-    BOOST_ASIO_HAS_STD_SYSTEM_ERROR
-)
 
 add_subdirectory(server)
 add_subdirectory(client)
